@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Newton's Laws Interactive Lab — Bhagwan Prasai</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --slate: #1e293b;
+      --text: #1f2937;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', 'Lato', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--slate);
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--slate);
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--slate);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--slate);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .tab-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Cards & Layout */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .card h2 {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--slate);
+      margin: 0 0 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 230px;
+    }
+
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--slate);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn:hover { border-color: var(--slate); background: #f1f5f9; }
+    .btn.primary { background: var(--slate); color: #fff; border-color: var(--slate); }
+    .btn.primary:hover { background: #0f172a; }
+    .btn.chip { font-size: 11.5px; padding: 5px 9px; background: var(--blue-soft); border-color: #bfdbfe; color: var(--blue); }
+    .btn.chip:hover { background: #dbeafe; }
+
+    /* Telemetry Readouts */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .metric {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .metric .label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .metric .val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--slate);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .metric .val.blue { color: var(--blue); }
+    .metric .val.amber { color: var(--amber); }
+
+    /* Sliders */
+    .control {
+      margin-bottom: 12px;
+    }
+
+    .control-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .control-head span.num {
+      font-family: 'DejaVu Sans Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .eq-box {
+      background: var(--blue-soft);
+      border-left: 3px solid var(--blue);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-family: 'DejaVu Sans Mono', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #0f172a;
+      white-space: pre-line;
+      margin-top: 10px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    /* Mini Chart */
+    #vtChart {
+      height: 120px;
+      margin-top: 10px;
+    }
+
+    /* Predict-Then-Test Quiz */
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    @media (max-width: 560px) {
+      .quiz-options { grid-template-columns: 1fr; }
+    }
+
+    .opt-btn {
+      appearance: none;
+      text-align: left;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--slate);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .opt-btn:hover { border-color: var(--blue); background: var(--blue-soft); }
+    .opt-btn.correct { border-color: var(--green); background: var(--green-soft); color: #166534; }
+    .opt-btn.wrong { border-color: var(--red); background: var(--red-soft); color: #991b1b; }
+
+    .feedback {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--green-soft); border: 1px solid #bbf7d0; color: #14532d; }
+    .feedback.err { background: var(--red-soft); border: 1px solid #fecaca; color: #7f1d1d; }
+
+    .hint-box {
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .hint-item {
+      background: var(--amber-soft);
+      border-left: 3px solid var(--amber);
+      padding: 7px 10px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      margin-top: 6px;
+    }
+
+    /* 3rd Law SVG Split */
+    .split-fbd {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 620px) {
+      .split-fbd { grid-template-columns: 1fr; }
+    }
+
+    .fbd-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: var(--bg);
+      text-align: center;
+    }
+
+    .fbd-card h3 {
+      margin: 0 0 6px;
+      font-size: 12.5px;
+      color: var(--slate);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Newton&rsquo;s Laws Interactive Lab</h1>
+        <p class="subtitle">Template <code>fbd_horizontal_block_v1</code> &mdash; Deterministic JS physics kernel + misconception-grounded coaching</p>
+      </div>
+      <span class="badge">OFFLINE DEMO &middot; PHY-NEWTON-042</span>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="law2" role="tab" aria-selected="true">2nd Law: Net Force Simulator</button>
+      <button class="tab-btn" data-tab="law1" role="tab" aria-selected="false">1st Law: Inertia &amp; Equilibrium</button>
+      <button class="tab-btn" data-tab="law3" role="tab" aria-selected="false">3rd Law: Action&ndash;Reaction Pairs</button>
+    </div>
+
+    <!-- ==================== TAB 1: 2ND LAW ==================== -->
+    <section id="tab-law2" class="view active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Live Free-Body Diagram &amp; Motion</h2>
+          <div class="canvas-wrap">
+            <canvas id="sim2Canvas"></canvas>
+          </div>
+
+          <div class="sim-toolbar">
+            <div class="btn-group">
+              <button class="btn primary" id="btnPlay">Pause</button>
+              <button class="btn" id="btnReset">Reset Motion</button>
+            </div>
+            <div class="btn-group">
+              <button class="btn chip" id="presetBase">PHY-042 (20N / 6N / 4kg)</button>
+              <button class="btn chip" id="presetBalance">Balance (6N)</button>
+              <button class="btn chip" id="presetDouble">Double Mass (8kg)</button>
+              <button class="btn chip" id="presetSlow">Slow Down (2N)</button>
+            </div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric">
+              <div class="label">Net Force (F<sub>net</sub>)</div>
+              <div class="val amber" id="outFnet">+14.0 N</div>
+            </div>
+            <div class="metric">
+              <div class="label">Acceleration (a)</div>
+              <div class="val blue" id="outAcc">+3.50 m/s&sup2;</div>
+            </div>
+            <div class="metric">
+              <div class="label">Velocity (v)</div>
+              <div class="val" id="outVel">0.00 m/s</div>
+            </div>
+          </div>
+
+          <div class="legend">
+            <span><span class="dot" style="background:var(--blue)"></span>Applied Force (F<sub>a</sub>)</span>
+            <span><span class="dot" style="background:var(--red)"></span>Kinetic Friction (f<sub>k</sub>)</span>
+            <span><span class="dot" style="background:var(--green)"></span>Normal / Weight (N, mg)</span>
+            <span><span class="dot" style="background:var(--amber)"></span>Net Force (F<sub>net</sub>)</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Parameters &amp; Live Math</h2>
+
+          <div class="control">
+            <div class="control-head">
+              <label for="slForce">Applied Force (F<sub>a</sub>)</label>
+              <span class="num" id="lblForce">20 N</span>
+            </div>
+            <input type="range" id="slForce" min="-30" max="30" step="1" value="20">
+          </div>
+
+          <div class="control">
+            <div class="control-head">
+              <label for="slMass">Crate Mass (m)</label>
+              <span class="num" id="lblMass">4 kg</span>
+            </div>
+            <input type="range" id="slMass" min="1" max="12" step="0.5" value="4">
+          </div>
+
+          <div class="control">
+            <div class="control-head">
+              <label for="slFric">Kinetic Friction (f<sub>k</sub>)</label>
+              <span class="num" id="lblFric">6 N</span>
+            </div>
+            <input type="range" id="slFric" min="0" max="20" step="1" value="6">
+          </div>
+
+          <div class="eq-box" id="eqBox"></div>
+
+          <div class="canvas-wrap" style="margin-top:10px;">
+            <canvas id="vtChart"></canvas>
+          </div>
+          <p class="subtitle" style="margin-top:4px;">Live velocity-time graph <code>v(t)</code> &mdash; slope equals instantaneous acceleration <code>a</code>.</p>
+        </div>
+      </div>
+
+      <!-- Predict-Then-Explore Diagnostic -->
+      <div class="card">
+        <h2>Predict-Then-Test Check (Question <code>PHY-NEWTON-042</code>)</h2>
+        <p style="margin:0 0 8px;">
+          A <strong>4 kg</strong> crate is sliding right across a rough horizontal floor. You push right with <strong>F<sub>a</sub> = 20 N</strong> while kinetic friction resists with <strong>f<sub>k</sub> = 6 N</strong>. Predict its acceleration:
+        </p>
+        <div class="quiz-options" id="quizOptions">
+          <button class="opt-btn" data-choice="A">A. 5.0 m/s&sup2; right</button>
+          <button class="opt-btn" data-choice="B">B. 3.5 m/s&sup2; right</button>
+          <button class="opt-btn" data-choice="C">C. 6.5 m/s&sup2; right</button>
+          <button class="opt-btn" data-choice="D">D. 0 m/s&sup2;</button>
+        </div>
+        <div class="feedback" id="quizFeedback"></div>
+
+        <div class="hint-box">
+          <div class="btn-group">
+            <button class="btn" id="btnNextHint">Reveal Hint (0 / 3)</button>
+            <button class="btn" id="btnClearHints">Hide Hints</button>
+          </div>
+          <div id="hintList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 1ST LAW ==================== -->
+    <section id="tab-law1" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Inertia Track (Balanced vs. Unbalanced)</h2>
+          <div class="canvas-wrap">
+            <canvas id="sim1Canvas"></canvas>
+          </div>
+          <div class="sim-toolbar">
+            <div class="btn-group">
+              <button class="btn primary" id="btnKick">Give Initial Push (+6 m/s)</button>
+              <button class="btn" id="btnStop1">Stop</button>
+            </div>
+            <div class="btn-group">
+              <button class="btn active" id="modeSpace">Zero Friction (Space)</button>
+              <button class="btn" id="modeFloor">Rough Floor (Friction)</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>What You&rsquo;re Seeing</h2>
+          <p id="law1Desc" style="margin:0 0 10px;">
+            With <strong>zero friction</strong>, net force after the push is <strong>0 N</strong>. The block keeps moving at constant velocity forever&mdash;no continuous force is required to sustain motion.
+          </p>
+          <div class="metrics" style="grid-template-columns:1fr 1fr;">
+            <div class="metric">
+              <div class="label">Velocity</div>
+              <div class="val blue" id="l1Vel">0.00 m/s</div>
+            </div>
+            <div class="metric">
+              <div class="label">Net Force</div>
+              <div class="val amber" id="l1Fnet">0.0 N</div>
+            </div>
+          </div>
+          <div class="eq-box" id="l1Eq" style="margin-top:12px;">
+            &Sigma;F = 0 N &rArr; a = 0 m/s&sup2; &rArr; v = constant
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 3RD LAW ==================== -->
+    <section id="tab-law3" class="view">
+      <div class="card" style="margin-bottom:14px;">
+        <h2>Action&ndash;Reaction Force Explorer</h2>
+        <div class="control" style="max-width:440px;">
+          <div class="control-head">
+            <label for="slPush3">Push Force (F<sub>push</sub>)</label>
+            <span class="num" id="lblPush3">20 N</span>
+          </div>
+          <input type="range" id="slPush3" min="0" max="40" step="1" value="20">
+        </div>
+        <p style="margin:0; color:var(--muted); font-size:13px;">
+          Why don&rsquo;t equal and opposite forces cancel out? <strong>Because they act on two different objects.</strong> Toggle between the isolated free-body diagrams below to verify:
+        </p>
+
+        <div class="split-fbd">
+          <div class="fbd-card">
+            <h3>Free-Body Diagram: Block</h3>
+            <svg viewBox="0 0 280 120" width="100%" id="svgBlockFBD" xmlns="http://www.w3.org/2000/svg">
+              <rect x="115" y="42" width="54" height="44" rx="4" fill="#dbeafe" stroke="#1e293b" stroke-width="1.6"/>
+              <text x="142" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">Block</text>
+              <line id="bArrowLine" x1="115" y1="64" x2="65" y2="64" stroke="#dc2626" stroke-width="3"/>
+              <polygon id="bArrowHead" points="65,58 53,64 65,70" fill="#dc2626"/>
+              <text id="bArrowLbl" x="64" y="48" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">F_WB = -20 N</text>
+              <text x="140" y="108" text-anchor="middle" font-size="10" fill="#475569">Wall pushes LEFT on the Block</text>
+            </svg>
+          </div>
+          <div class="fbd-card">
+            <h3>Free-Body Diagram: Wall</h3>
+            <svg viewBox="0 0 280 120" width="100%" id="svgWallFBD" xmlns="http://www.w3.org/2000/svg">
+              <rect x="110" y="24" width="24" height="72" rx="2" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+              <text x="122" y="64" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e293b">W</text>
+              <line id="wArrowLine" x1="134" y1="60" x2="184" y2="60" stroke="#2563eb" stroke-width="3"/>
+              <polygon id="wArrowHead" points="184,54 196,60 184,66" fill="#2563eb"/>
+              <text id="wArrowLbl" x="190" y="44" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563eb">F_BW = +20 N</text>
+              <text x="140" y="108" text-anchor="middle" font-size="10" fill="#475569">Block pushes RIGHT on the Wall</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="eq-box" id="eq3Box" style="margin-top:12px;">
+          F_BW = +20 N (on Wall) &nbsp;|&nbsp; F_WB = -20 N (on Block) &nbsp;&rArr;&nbsp; F_BW = -F_WB
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ---------- Tabs ----------
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const views = {
+      law2: document.getElementById('tab-law2'),
+      law1: document.getElementById('tab-law1'),
+      law3: document.getElementById('tab-law3')
+    };
+    let activeTab = 'law2';
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        activeTab = target;
+        tabBtns.forEach(b => {
+          const isMatch = b.dataset.tab === target;
+          b.classList.toggle('active', isMatch);
+          b.setAttribute('aria-selected', String(isMatch));
+        });
+        Object.keys(views).forEach(k => views[k].classList.toggle('active', k === target));
+        resizeAll();
+      });
+    });
+
+    // ---------- Canvas Helpers ----------
+    function fitCanvas(canvas, cssHeight) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(280, Math.floor(rect.width));
+      canvas.width = w * dpr;
+      canvas.height = cssHeight * dpr;
+      canvas.style.height = cssHeight + 'px';
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h: cssHeight };
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, label, labelAbove = true, dashed = false) {
+      const dx = x2 - x1;
+      const len = Math.abs(dx);
+      if (len < 3) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = dashed ? 2 : 3;
+      if (dashed) ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const dir = dx >= 0 ? 1 : -1;
+      ctx.beginPath();
+      ctx.moveTo(x2 + dir * 7, y2);
+      ctx.lineTo(x2 - dir * 3, y2 - 5);
+      ctx.lineTo(x2 - dir * 3, y2 + 5);
+      ctx.closePath();
+      ctx.fill();
+
+      if (label) {
+        ctx.font = '700 11px Inter, Lato, sans-serif';
+        ctx.textAlign = 'center';
+        const lx = (x1 + x2) / 2;
+        const ly = labelAbove ? y1 - 8 : y1 + 16;
+        ctx.fillText(label, lx, ly);
+      }
+      ctx.restore();
+    }
+
+    function drawVertArrow(ctx, x, y1, y2, color, label) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, y1);
+      ctx.lineTo(x, y2);
+      ctx.stroke();
+      const dir = y2 > y1 ? 1 : -1;
+      ctx.beginPath();
+      ctx.moveTo(x, y2 + dir * 5);
+      ctx.lineTo(x - 4, y2 - dir * 3);
+      ctx.lineTo(x + 4, y2 - dir * 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.font = '700 10.5px Inter, Lato, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(label, x + 7, y2 + (dir > 0 ? 2 : 4));
+      ctx.restore();
+    }
+
+    // ---------- 2nd Law Simulation ----------
+    const sim2Canvas = document.getElementById('sim2Canvas');
+    const vtCanvas = document.getElementById('vtChart');
+    const slForce = document.getElementById('slForce');
+    const slMass = document.getElementById('slMass');
+    const slFric = document.getElementById('slFric');
+    const lblForce = document.getElementById('lblForce');
+    const lblMass = document.getElementById('lblMass');
+    const lblFric = document.getElementById('lblFric');
+    const outFnet = document.getElementById('outFnet');
+    const outAcc = document.getElementById('outAcc');
+    const outVel = document.getElementById('outVel');
+    const eqBox = document.getElementById('eqBox');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnReset = document.getElementById('btnReset');
+
+    let sim2 = {
+      Fa: 20, m: 4, fk: 6,
+      v: 0, xOffset: 0, t: 0,
+      running: true,
+      history: [{ t: 0, v: 0 }]
+    };
+
+    function computeLaw2() {
+      // Friction opposes motion if moving; if stationary, resists applied force up to fk
+      let fActual = 0;
+      if (Math.abs(sim2.v) > 0.05) {
+        fActual = sim2.v > 0 ? -sim2.fk : sim2.fk;
+      } else {
+        if (Math.abs(sim2.Fa) <= sim2.fk) {
+          fActual = -sim2.Fa;
+        } else {
+          fActual = sim2.Fa > 0 ? -sim2.fk : sim2.fk;
+        }
+      }
+      const Fnet = sim2.Fa + fActual;
+      const a = Fnet / sim2.m;
+      return { fActual, Fnet, a };
+    }
+
+    function updateLaw2UI() {
+      const { fActual, Fnet, a } = computeLaw2();
+      lblForce.textContent = `${sim2.Fa} N`;
+      lblMass.textContent = `${sim2.m} kg`;
+      lblFric.textContent = `${sim2.fk} N`;
+
+      const fSign = Fnet > 0 ? '+' : '';
+      const aSign = a > 0 ? '+' : '';
+      outFnet.textContent = `${fSign}${Fnet.toFixed(1)} N`;
+      outAcc.textContent = `${aSign}${a.toFixed(2)} m/s²`;
+      outVel.textContent = `${sim2.v.toFixed(2)} m/s`;
+
+      eqBox.textContent =
+        `F_net = F_a + f = (${sim2.Fa}) + (${fActual.toFixed(1)}) = ${Fnet.toFixed(1)} N\n` +
+        `a = F_net / m = ${Fnet.toFixed(1)} / ${sim2.m} = ${a.toFixed(2)} m/s²\n` +
+        `Units: N/kg = (kg·m/s²)/kg = m/s²`;
+    }
+
+    function drawSim2() {
+      const { ctx, w, h } = fitCanvas(sim2Canvas, 230);
+      const { fActual, Fnet } = computeLaw2();
+      const floorY = h - 54;
+
+      // Background subtle grid
+      ctx.strokeStyle = '#f1f5f9';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 40) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, floorY); ctx.stroke();
+      }
+
+      // Moving floor hatch marks
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(0, floorY, w, h - floorY);
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, floorY); ctx.lineTo(w, floorY); ctx.stroke();
+
+      const spacing = 36;
+      const shift = ((sim2.xOffset % spacing) + spacing) % spacing;
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      for (let hx = -shift; hx < w + spacing; hx += spacing) {
+        ctx.beginPath();
+        ctx.moveTo(hx, floorY);
+        ctx.lineTo(hx - 10, floorY + 14);
+        ctx.stroke();
+      }
+
+      // Block size subtly reflects mass
+      const bw = 64 + (sim2.m - 1) * 3.2;
+      const bh = 52 + (sim2.m - 1) * 1.8;
+      const cx = w / 2;
+      const bx = cx - bw / 2;
+      const by = floorY - bh;
+
+      ctx.fillStyle = '#dbeafe';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '800 13px Inter, Lato, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${sim2.m} kg`, cx, by + bh / 2 + 5);
+
+      // Force scaling (px per Newton)
+      const scale = Math.min(3.8, (w * 0.34) / 30);
+      const midY = by + bh / 2;
+
+      // Vertical N & mg
+      const vLen = Math.min(44, 18 + sim2.m * 2.2);
+      drawVertArrow(ctx, cx, by, by - vLen, '#16a34a', `N = ${(sim2.m * 9.8).toFixed(0)} N`);
+      drawVertArrow(ctx, cx, floorY, floorY + Math.min(32, vLen * 0.72), '#16a34a', `mg = ${(sim2.m * 9.8).toFixed(0)} N`);
+
+      // Applied force Fa
+      if (Math.abs(sim2.Fa) > 0) {
+        const xStart = sim2.Fa > 0 ? bx + bw : bx;
+        drawArrow(ctx, xStart, midY - 10, xStart + sim2.Fa * scale, midY - 10, '#2563eb', `F_a = ${sim2.Fa} N`, true);
+      }
+
+      // Friction force
+      if (Math.abs(fActual) > 0.05) {
+        const xStart = fActual > 0 ? bx + bw : bx;
+        drawArrow(ctx, xStart, midY + 8, xStart + fActual * scale, midY + 8, '#dc2626', `f = ${fActual.toFixed(0)} N`, true);
+      }
+
+      // Resultant Fnet above crate
+      if (Math.abs(Fnet) > 0.1) {
+        drawArrow(ctx, cx, by - vLen - 22, cx + Fnet * scale, by - vLen - 22, '#d97706', `F_net = ${Fnet.toFixed(1)} N`, true, true);
+      } else {
+        ctx.fillStyle = '#d97706';
+        ctx.font = '700 11px Inter, Lato, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('F_net = 0 N (Balanced)', cx, by - vLen - 20);
+      }
+    }
+
+    function drawVTChart() {
+      const { ctx, w, h } = fitCanvas(vtCanvas, 120);
+      const padL = 36, padR = 12, padT = 12, padB = 22;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, w, h);
+
+      const maxV = Math.max(8, ...sim2.history.map(p => Math.abs(p.v)));
+      const midY = padT + ph / 2;
+
+      // Zero axis
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(w - padR, midY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, h - padB); ctx.stroke();
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 9.5px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`+${maxV.toFixed(0)}`, padL - 5, padT + 8);
+      ctx.fillText('0', padL - 5, midY + 3);
+      ctx.fillText(`-${maxV.toFixed(0)}`, padL - 5, h - padB);
+      ctx.textAlign = 'center';
+      ctx.fillText('t (s)', w / 2, h - 5);
+
+      if (sim2.history.length > 1) {
+        const tMax = Math.max(8, sim2.history[sim2.history.length - 1].t);
+        const tMin = Math.max(0, tMax - 12);
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        sim2.history.forEach((pt, idx) => {
+          const x = padL + ((pt.t - tMin) / (tMax - tMin || 1)) * pw;
+          const y = midY - (pt.v / maxV) * (ph / 2);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+    }
+
+    // Sliders & presets
+    function syncSliders() {
+      sim2.Fa = parseFloat(slForce.value);
+      sim2.m = parseFloat(slMass.value);
+      sim2.fk = parseFloat(slFric.value);
+      updateLaw2UI();
+      drawSim2();
+    }
+    slForce.addEventListener('input', syncSliders);
+    slMass.addEventListener('input', syncSliders);
+    slFric.addEventListener('input', syncSliders);
+
+    function applyPreset(Fa, m, fk, v0 = 0) {
+      slForce.value = Fa; slMass.value = m; slFric.value = fk;
+      sim2.Fa = Fa; sim2.m = m; sim2.fk = fk;
+      sim2.v = v0; sim2.t = 0; sim2.xOffset = 0;
+      sim2.history = [{ t: 0, v: v0 }];
+      updateLaw2UI(); drawSim2(); drawVTChart();
+    }
+    document.getElementById('presetBase').addEventListener('click', () => applyPreset(20, 4, 6, 0));
+    document.getElementById('presetBalance').addEventListener('click', () => applyPreset(6, 4, 6, 4));
+    document.getElementById('presetDouble').addEventListener('click', () => applyPreset(20, 8, 6, 0));
+    document.getElementById('presetSlow').addEventListener('click', () => applyPreset(2, 4, 6, 6));
+
+    btnPlay.addEventListener('click', () => {
+      sim2.running = !sim2.running;
+      btnPlay.textContent = sim2.running ? 'Pause' : 'Play';
+    });
+    btnReset.addEventListener('click', () => {
+      sim2.v = 0; sim2.xOffset = 0; sim2.t = 0;
+      sim2.history = [{ t: 0, v: 0 }];
+      updateLaw2UI(); drawSim2(); drawVTChart();
+    });
+
+    // ---------- Predict-Then-Test Quiz ----------
+    const quizNotes = {
+      A: { ok: false, text: 'Not quite — 5.0 m/s² comes from dividing F_a / m (20 / 4) and ignoring friction. Look at the red opposing arrow and subtract f_k before dividing by 4 kg.' },
+      B: { ok: true,  text: 'Correct! F_net = 20 − 6 = 14 N right, so a = 14 / 4 = 3.50 m/s² right. Try the preset chips above to verify Balance (a = 0) and Double Mass (a = 1.75 m/s²).' },
+      C: { ok: false, text: 'Close on setup, wrong sign — 6.5 m/s² adds friction (20 + 6 = 26) instead of subtracting it. Kinetic friction always opposes the direction of motion.' },
+      D: { ok: false, text: 'Two forces cancel only when equal in magnitude. Here 20 N > 6 N, leaving an unbalanced 14 N force pointing right.' }
+    };
+    const optBtns = document.querySelectorAll('.opt-btn');
+    const feedback = document.getElementById('quizFeedback');
+    optBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pick = btn.dataset.choice;
+        const info = quizNotes[pick];
+        optBtns.forEach(b => b.classList.remove('correct', 'wrong'));
+        btn.classList.add(info.ok ? 'correct' : 'wrong');
+        feedback.textContent = info.text;
+        feedback.className = `feedback show ${info.ok ? 'ok' : 'err'}`;
+      });
+    });
+
+    const hints = [
+      'Hint 1 (Concept): Focus on horizontal forces only — Normal force N and weight mg cancel vertically.',
+      'Hint 2 (Equation): Compute F_net = F_a − f_k, then apply a = F_net / m.',
+      'Hint 3 (Check): (20 − 6) / 4 = 3.5 m/s². Verify units: N/kg = (kg·m/s²)/kg = m/s².'
+    ];
+    let hintCount = 0;
+    const btnNextHint = document.getElementById('btnNextHint');
+    const hintList = document.getElementById('hintList');
+    btnNextHint.addEventListener('click', () => {
+      if (hintCount < hints.length) {
+        const div = document.createElement('div');
+        div.className = 'hint-item';
+        div.textContent = hints[hintCount];
+        hintList.appendChild(div);
+        hintCount++;
+        btnNextHint.textContent = `Reveal Hint (${hintCount} / 3)`;
+      }
+    });
+    document.getElementById('btnClearHints').addEventListener('click', () => {
+      hintCount = 0;
+      hintList.innerHTML = '';
+      btnNextHint.textContent = 'Reveal Hint (0 / 3)';
+    });
+
+    // ---------- 1st Law Simulation ----------
+    const sim1Canvas = document.getElementById('sim1Canvas');
+    const l1Vel = document.getElementById('l1Vel');
+    const l1Fnet = document.getElementById('l1Fnet');
+    const l1Eq = document.getElementById('l1Eq');
+    const law1Desc = document.getElementById('law1Desc');
+    const modeSpace = document.getElementById('modeSpace');
+    const modeFloor = document.getElementById('modeFloor');
+
+    let sim1 = { v: 0, x: 0, friction: false };
+
+    modeSpace.addEventListener('click', () => {
+      sim1.friction = false;
+      modeSpace.classList.add('active', 'primary');
+      modeFloor.classList.remove('active', 'primary');
+      law1Desc.innerHTML = 'With <strong>zero friction</strong>, net force after the push is <strong>0 N</strong>. The block keeps moving at constant velocity forever&mdash;no continuous force is needed to maintain motion.';
+      l1Eq.textContent = 'ΣF = 0 N ⇒ a = 0 m/s² ⇒ v = constant';
+    });
+    modeFloor.addEventListener('click', () => {
+      sim1.friction = true;
+      modeFloor.classList.add('active', 'primary');
+      modeSpace.classList.remove('active', 'primary');
+      law1Desc.innerHTML = 'On a <strong>rough floor</strong>, kinetic friction creates an unbalanced opposing force (<strong>-8 N</strong>) after the push, steadily decelerating the block to zero.';
+      l1Eq.textContent = 'ΣF = -8 N ⇒ a = -2.0 m/s² ⇒ v slows to 0';
+    });
+    modeSpace.classList.add('primary');
+
+    document.getElementById('btnKick').addEventListener('click', () => { sim1.v = 6; });
+    document.getElementById('btnStop1').addEventListener('click', () => { sim1.v = 0; });
+
+    function drawSim1() {
+      const { ctx, w, h } = fitCanvas(sim1Canvas, 230);
+      const floorY = h - 54;
+      ctx.fillStyle = sim1.friction ? '#f1f5f9' : '#0f172a';
+      ctx.fillRect(0, 0, w, sim1.friction ? floorY : h);
+
+      if (sim1.friction) {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(0, floorY, w, h - floorY);
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, floorY); ctx.lineTo(w, floorY); ctx.stroke();
+      } else {
+        // subtle stars
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        for (let i = 0; i < 24; i++) {
+          const sx = ((i * 79 + 13) % w);
+          const sy = ((i * 41 + 19) % (floorY - 10));
+          ctx.fillRect(sx, sy, 2, 2);
+        }
+      }
+
+      const spacing = 44;
+      const shift = ((sim1.x % spacing) + spacing) % spacing;
+      if (sim1.friction) {
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        for (let hx = -shift; hx < w + spacing; hx += spacing) {
+          ctx.beginPath(); ctx.moveTo(hx, floorY); ctx.lineTo(hx - 10, floorY + 14); ctx.stroke();
+        }
+      } else {
+        ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+        ctx.lineWidth = 1;
+        for (let gx = -shift; gx < w + spacing; gx += spacing) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+        }
+      }
+
+      const bx = w / 2 - 36;
+      const by = floorY - 56;
+      ctx.fillStyle = sim1.friction ? '#dbeafe' : '#38bdf8';
+      ctx.strokeStyle = sim1.friction ? '#1e293b' : '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(bx, by, 72, 56, 6); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 12px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('4 kg', w / 2, by + 32);
+
+      const Fnet = (sim1.friction && sim1.v > 0.05) ? -8 : 0;
+      if (sim1.v > 0.05) {
+        drawArrow(ctx, bx + 72, by + 28, bx + 72 + sim1.v * 11, by + 28, sim1.friction ? '#2563eb' : '#fde047', `v = ${sim1.v.toFixed(1)} m/s`, true);
+      }
+      if (Fnet < 0) {
+        drawArrow(ctx, bx, by + 36, bx - 44, by + 36, '#dc2626', 'f = -8 N', false);
+      }
+
+      l1Vel.textContent = `${sim1.v.toFixed(2)} m/s`;
+      l1Fnet.textContent = `${Fnet.toFixed(1)} N`;
+    }
+
+    // ---------- 3rd Law SVG ----------
+    const slPush3 = document.getElementById('slPush3');
+    const lblPush3 = document.getElementById('lblPush3');
+    const bLine = document.getElementById('bArrowLine');
+    const bHead = document.getElementById('bArrowHead');
+    const bLbl = document.getElementById('bArrowLbl');
+    const wLine = document.getElementById('wArrowLine');
+    const wHead = document.getElementById('wArrowHead');
+    const wLbl = document.getElementById('wArrowLbl');
+    const eq3Box = document.getElementById('eq3Box');
+
+    function updateLaw3() {
+      const F = parseInt(slPush3.value, 10);
+      lblPush3.textContent = `${F} N`;
+      const len = F * 2.1;
+      bLine.setAttribute('x2', 115 - len);
+      bHead.setAttribute('points', `${115 - len},58 ${115 - len - 10},64 ${115 - len},70`);
+      bHead.style.display = F === 0 ? 'none' : 'block';
+      bLine.style.display = F === 0 ? 'none' : 'block';
+      bLbl.textContent = `F_WB = -${F} N`;
+      bLbl.setAttribute('x', Math.max(46, 115 - len / 2));
+
+      wLine.setAttribute('x2', 134 + len);
+      wHead.setAttribute('points', `${134 + len},54 ${134 + len + 10},60 ${134 + len},66`);
+      wHead.style.display = F === 0 ? 'none' : 'block';
+      wLine.style.display = F === 0 ? 'none' : 'block';
+      wLbl.textContent = `F_BW = +${F} N`;
+      wLbl.setAttribute('x', Math.min(234, 134 + len / 2));
+
+      eq3Box.textContent = F === 0
+        ? 'No contact force applied: F_BW = 0 N  |  F_WB = 0 N'
+        : `F_BW = +${F} N (on Wall)  |  F_WB = -${F} N (on Block)  ⇒  Equal magnitude, opposite direction, different bodies`;
+    }
+    slPush3.addEventListener('input', updateLaw3);
+
+    // ---------- Main Loop ----------
+    function resizeAll() {
+      if (activeTab === 'law2') { drawSim2(); drawVTChart(); }
+      if (activeTab === 'law1') { drawSim1(); }
+    }
+    window.addEventListener('resize', resizeAll);
+
+    let lastTime = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (activeTab === 'law2') {
+        if (sim2.running) {
+          const { a } = computeLaw2();
+          const prevV = sim2.v;
+          sim2.v += a * dt;
+          // Stop cleanly when friction halts motion under |Fa| <= fk
+          if (Math.abs(sim2.Fa) <= sim2.fk && prevV * sim2.v <= 0) {
+            sim2.v = 0;
+          }
+          // Cap max speed for clean visualization
+          sim2.v = Math.max(-25, Math.min(25, sim2.v));
+          sim2.xOffset += sim2.v * dt * 28;
+          sim2.t += dt;
+          if (sim2.history.length === 0 || sim2.t - sim2.history[sim2.history.length - 1].t > 0.08) {
+            sim2.history.push({ t: sim2.t, v: sim2.v });
+            if (sim2.history.length > 220) sim2.history.shift();
+          }
+          updateLaw2UI();
+        }
+        drawSim2();
+        drawVTChart();
+      } else if (activeTab === 'law1') {
+        if (sim1.friction && sim1.v > 0) {
+          sim1.v = Math.max(0, sim1.v - 2.0 * dt);
+        }
+        sim1.x += sim1.v * dt * 28;
+        drawSim1();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    updateLaw2UI();
+    updateLaw3();
+    drawSim2();
+    drawVTChart();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
